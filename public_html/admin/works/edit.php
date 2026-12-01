@@ -31,24 +31,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $content = $_POST['content'] ?? '';
     
     // File Upload Handling
+    // 2026-12-02 security: accept only real image files (jpg / png / gif / webp)
+    $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     $image_path = $work['image_path']; 
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-        $filename = 'work_' . time() . '_after.' . $ext;
-        $upload_dir = __DIR__ . '/../../assets/img/uploads/';
-        if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
-        move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $filename);
-        $image_path = 'assets/img/uploads/' . $filename;
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowed_ext, true) || @getimagesize($_FILES['image']['tmp_name']) === false) {
+            $errors[] = '施工後の写真は、画像ファイル(jpg・png・gif・webp)を選んでください。';
+        } else {
+            $filename = 'work_' . time() . '_after.' . $ext;
+            $upload_dir = __DIR__ . '/../../assets/img/uploads/';
+            if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
+            move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $filename);
+            $image_path = 'assets/img/uploads/' . $filename;
+        }
     }
 
     $before_image_path = $work['before_image_path'];
     if (isset($_FILES['before_image']) && $_FILES['before_image']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['before_image']['name'], PATHINFO_EXTENSION);
-        $filename = 'work_' . time() . '_before.' . $ext;
-        $upload_dir = __DIR__ . '/../../assets/img/uploads/';
-        if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
-        move_uploaded_file($_FILES['before_image']['tmp_name'], $upload_dir . $filename);
-        $before_image_path = 'assets/img/uploads/' . $filename;
+        $ext = strtolower(pathinfo($_FILES['before_image']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowed_ext, true) || @getimagesize($_FILES['before_image']['tmp_name']) === false) {
+            $errors[] = '施工前の写真は、画像ファイル(jpg・png・gif・webp)を選んでください。';
+        } else {
+            $filename = 'work_' . time() . '_before.' . $ext;
+            $upload_dir = __DIR__ . '/../../assets/img/uploads/';
+            if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
+            move_uploaded_file($_FILES['before_image']['tmp_name'], $upload_dir . $filename);
+            $before_image_path = 'assets/img/uploads/' . $filename;
+        }
     }
 
     // Validation
